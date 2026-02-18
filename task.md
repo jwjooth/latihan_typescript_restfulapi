@@ -1,1055 +1,536 @@
-# UJIAN AKHIR SEMESTER (UAS)
-## Mata Kuliah: TypeScript RESTful API
-### Program Studi: Teknik Informatika
+# UAS — TypeScript RESTful API
+
+**File:** `UAS-Typescript-RESTful-API.md`
+**Dosen Pengampu:** (Anda sebagai pengampu mata kuliah)
+**Referensi wajib:** TypeScript RESTful API. Materi kursus (PDF) tersedia untuk rujukan selama ujian. 
 
 ---
 
-| | |
-|---|---|
-| **Mata Kuliah** | TypeScript RESTful API |
-| **Kode Mata Kuliah** | IF-REST-TS |
-| **Semester** | Genap |
-| **Durasi Ujian** | 180 Menit (3 Jam) |
-| **Sifat Ujian** | Open Book, Open Internet |
-| **Dosen Pengampu** | — |
+## Header ujian
+
+* **Nama Mahasiswa:** Jordan "Jowjo" Theovandy
+* **Mata kuliah:** TypeScript RESTful API
+* **Durasi:** 180 menit (3 jam)
+* **Format:** Open-book, open-internet; pengerjaan mandiri individual. Semua jawaban berupa *code submission* (repository Git).
+* **Ketentuan pengumpulan:**
+
+  * Buat repositori publik/private (link dikumpulkan) berisi kode TypeScript yang berjalan.
+  * Wajib sertakan: `README.md` (petunjuk install & run), `Dockerfile` (atau `docker-compose.yml` untuk dependensi), skrip migrasi database, skrip seed (jika perlu), file `.env.example`, dan koleksi Postman / OpenAPI 3.0 spec.
+  * Semua endpoint harus dapat diuji otomatis melalui test suite (Jest + Supertest). Sertakan perintah untuk menjalankan test.
+  * Minimal Node.js LTS (>=18), TypeScript (>=4.9). Boleh menggunakan framework Express, Fastify, atau NestJS, dan ORM pilihan (Prisma, TypeORM, Sequelize), namun semua keputusan harus dijelaskan di `README.md`.
+* **Aturan teknis pengerjaan:**
+
+  * Kode harus ditulis dalam TypeScript; no plain JS solutions.
+  * Kode harus termasuk unit test dan integration test; coverage minimum 80% untuk bagian backend logic (bukan untuk vendor libs).
+  * Semua migrasi harus dapat dijalankan lewat CLI (mis. `npm run migrate`).
+  * Sistem harus menangani error dengan standar HTTP yang benar, validasi input menggunakan library (mis. `zod` / `joi` / `class-validator`).
+  * Semua endpoint harus terdokumentasi (OpenAPI/Swagger atau Postman).
+* **Deliverables per soal (jika tidak dinyatakan lain):** source code, test suite yang lulus, README dengan langkah reproduksi, contoh request/response (Postman/OpenAPI), dan catatan keputusan arsitektural singkat.
 
 ---
 
-## 📋 ATURAN PENGERJAAN
+## Kriteria Penilaian (total 100 poin)
 
-1. Ujian bersifat **open book dan open internet**. Anda diperbolehkan membuka dokumentasi, referensi, dan kode yang Anda buat sendiri.
-2. **Dilarang keras** berbagi jawaban, berdiskusi, atau menggunakan kode milik peserta lain. Setiap kecurangan akan mengakibatkan nilai 0.
-3. Semua jawaban ditulis dalam file **TypeScript** (`.ts`) dengan **strict mode aktif** (`"strict": true` dalam `tsconfig.json`).
-4. Kode harus dapat **dikompilasi tanpa error** menggunakan `tsc`. Kode yang tidak bisa dikompilasi tidak akan dinilai.
-5. Gunakan **Node.js + Express** sebagai framework utama kecuali soal secara eksplisit menyebutkan lain.
-6. Setiap soal merupakan modul/fitur **independen** kecuali ada keterangan yang menyatakan soal bersifat lanjutan dari soal sebelumnya.
-7. Sertakan `package.json` dan `tsconfig.json` yang valid pada setiap jawaban.
-8. Tulis **komentar singkat** pada bagian logika inti kode Anda untuk mempermudah penilaian.
+* **Fungsionalitas & Kebenaran output:** 40 pts
+* **Test coverage & kualitas test (unit + integration):** 20 pts
+* **Keamanan & Validasi input:** 10 pts
+* **Arsitektur, modularitas, dan best practices (error handling, env, logging):** 10 pts
+* **Dokumentasi & deliverables (README, OpenAPI/Postman, migrasi):** 10 pts
+* **Perf & non-func req (performance, idempotency, concurrency controls sesuai soal):** 10 pts
 
 ---
 
-## 📊 KRITERIA PENILAIAN
+# Instruksi format soal
 
-| Komponen | Bobot |
-|---|---|
-| **Kebenaran Fungsional** — Kode berjalan sesuai requirement dan menghasilkan output yang diharapkan | 40% |
-| **Kualitas Kode** — Clean code, naming convention, struktur file, readability | 20% |
-| **Arsitektur & Design** — Pemisahan concern, layered architecture, prinsip SOLID | 20% |
-| **Error Handling & Validation** — Penanganan edge case, validasi input, response format konsisten | 15% |
-| **Type Safety** — Pemanfaatan TypeScript secara optimal, hindari penggunaan `any` | 5% |
-
-> **Catatan:** Soal Bagian A bernilai **2 poin/soal**, Bagian B bernilai **3 poin/soal**, Bagian C bernilai **5 poin/soal**.  
-> **Total: 20 + 30 + 50 = 100 poin.**
+* Soal berbasis *coding* — implementasi nyata yang bisa dijalankan dan diuji. **Tidak ada jawaban tertulis.**
+* Untuk setiap soal: baca studi kasus, implementasikan sesuai requirement teknis, patuhi constraint, dan pastikan output sesuai spesifikasi.
+* Jika soal meminta performa (RPS, latensi), sertakan skrip benchmark sederhana (mis. `k6` atau `autocannon`) dan file penjelasan hasil.
+* Nama branch pengumpulan: `uas/typescript-rest-api`. Commit akhir harus berisi tag `uas-final`.
 
 ---
 
----
+# Bagian A — Easy → Medium (10 soal)
 
-# 📘 BAGIAN A — EASY TO MEDIUM
-### Konsep Fundamental & Implementasi Dasar TypeScript RESTful API
-**( 10 Soal × 2 Poin = 20 Poin )**
+> Fokus: CRUD solid, validasi, autentikasi dasar, pagination, file upload sederhana, logging.
 
----
+### A1 — Auth basic & user profile (Easy)
 
-### Soal A-1: Setup Project & Hello World Endpoint
+**Studi kasus:** Layanan `auth-service` untuk aplikasi kontak.
 
-**Studi Kasus:**  
-Anda baru bergabung sebagai junior backend developer di startup **QuickMart**, sebuah platform e-commerce skala kecil. Tim meminta Anda untuk menyiapkan boilerplate project RESTful API dari awal.
+**Requirement teknis:**
 
-**Requirement Teknis:**
-- Inisialisasi project Node.js dengan TypeScript strict mode.
-- Konfigurasi `tsconfig.json` dengan `target: ES2020`, `module: commonjs`, `outDir: ./dist`.
-- Install dan setup Express beserta type definitions-nya.
-- Buat satu endpoint `GET /api/health` yang merespons dengan status server.
+* Endpoint: `POST /api/v1/auth/register`, `POST /api/v1/auth/login`, `GET /api/v1/auth/me`.
+* Simpan user: `username`, `password` (hash bcrypt), `name`.
+* JWT Access Token dengan expiry 15 menit (HS256) dan signing secret dari env.
+* `GET /me` harus memverifikasi token.
 
 **Constraint:**
-- Tidak boleh menggunakan `any` type di seluruh kode.
-- Server harus berjalan di port yang bisa dikonfigurasi via environment variable `PORT`, dengan default `3000`.
-- Kode aplikasi Express harus dieksport dari file terpisah (`app.ts`) dan tidak di-start langsung di file tersebut, agar dapat di-test dengan mudah. Server di-start di `main.ts`.
 
-**Output yang Diharapkan:**
-```json
-GET /api/health → HTTP 200
-{
-  "status": "UP",
-  "timestamp": "2024-01-15T10:00:00.000Z",
-  "uptime": 12.345
-}
-```
+* No plain text passwords. Hash rounds >=10.
+* Validasi input ketat (username email-like, password min 8).
+
+**Expected output:** contoh JSON responses untuk register/login/me; test harus menyertakan flow register→login→akses `/me`.
 
 ---
 
-### Soal A-2: Tipe Data & Interface TypeScript
+### A2 — Contacts CRUD with pagination (Easy)
 
-**Studi Kasus:**  
-Di **QuickMart**, Anda diminta mendefinisikan kontrak data (data contract) untuk entitas `Product` sebelum implementasi database.
+**Studi kasus:** Contact management untuk pengguna ter-autentikasi.
 
-**Requirement Teknis:**
-- Definisikan `interface Product` dengan field: `id` (string), `name` (string), `price` (number), `stock` (number), `category` (string), `createdAt` (Date), `updatedAt` (Date).
-- Buat `type CreateProductDTO` yang merupakan `Omit<Product, 'id' | 'createdAt' | 'updatedAt'>`.
-- Buat `type UpdateProductDTO` yang merupakan `Partial<CreateProductDTO>`.
-- Buat `type ProductResponse` yang merupakan `Readonly<Product>`.
-- Buat sebuah **generic interface** `ApiResponse<T>` dengan field: `success` (boolean), `data` (T), `message` (string).
+**Requirement teknis:**
+
+* Endpoints `POST /api/v1/contacts`, `GET /api/v1/contacts`, `GET /api/v1/contacts/:id`, `PUT /api/v1/contacts/:id`, `DELETE /api/v1/contacts/:id`.
+* `GET /contacts` mendukung pagination `?page=&limit=` dan sorting `?sort=createdAt:desc`. Default `limit=20`, max `limit=100`.
 
 **Constraint:**
-- Semua tipe harus didefinisikan dalam satu file `types/product.types.ts`.
-- Tidak ada satu pun penggunaan `any`.
-- Demonstrasikan penggunaan semua tipe di atas dalam sebuah fungsi `formatProductResponse(product: Product): ApiResponse<ProductResponse>`.
 
-**Output yang Diharapkan:**
-- File `types/product.types.ts` yang dapat diimport dan digunakan tanpa error TypeScript.
-- Fungsi `formatProductResponse` mengembalikan objek dengan struktur `ApiResponse<ProductResponse>`.
+* Setiap contact terkait `userId` pemilik; tidak boleh mengakses contact milik user lain.
+
+**Expected output:** sample paginated response `{ data: [...], meta: { page, limit, total } }`. Sertakan integration tests untuk akses ter-authorize dan unauthorized.
 
 ---
 
-### Soal A-3: Basic CRUD In-Memory
+### A3 — Search contacts by email/phone (Easy)
 
-**Studi Kasus:**  
-Untuk demo cepat ke stakeholder, tim **QuickMart** meminta Anda membuat CRUD `Category` menggunakan in-memory array (tanpa database) agar bisa langsung berjalan.
+**Studi kasus:** Implementasikan endpoint pencarian.
 
-**Requirement Teknis:**
-- Implementasikan 5 endpoint CRUD untuk resource `Category`:
-  - `POST /api/categories` — Buat kategori baru.
-  - `GET /api/categories` — Ambil semua kategori.
-  - `GET /api/categories/:id` — Ambil satu kategori by ID.
-  - `PUT /api/categories/:id` — Update kategori by ID.
-  - `DELETE /api/categories/:id` — Hapus kategori by ID.
-- `Category` memiliki field: `id` (auto-generated UUID v4), `name` (string), `description` (string).
+**Requirement teknis:**
 
-**Constraint:**
-- Data disimpan di in-memory array yang diinisialisasi di module level.
-- Jika resource tidak ditemukan, kembalikan HTTP `404` dengan pesan yang jelas.
-- Jika request body tidak lengkap pada `POST`, kembalikan HTTP `400`.
-- Gunakan `uuid` package untuk generate ID.
+* `GET /api/v1/contacts/search?q=`; harus mencari pada `firstName`, `lastName`, `email`, `phone` (case-insensitive).
+* Hasil ter-rank berdasarkan relevansi sederhana (exact match > prefix > contains).
 
-**Output yang Diharapkan:**
-```json
-POST /api/categories → HTTP 201
-{
-  "success": true,
-  "data": { "id": "uuid-v4", "name": "Electronics", "description": "..." },
-  "message": "Category created successfully"
-}
+**Constraint:** harus mengembalikan maksimum 50 hasil.
 
-GET /api/categories/:id (not found) → HTTP 404
-{
-  "success": false,
-  "data": null,
-  "message": "Category with id 'xyz' not found"
-}
-```
+**Expected output:** contoh request/response yang menunjukkan ranking.
 
 ---
 
-### Soal A-4: Request Validation dengan Zod
+### A4 — Address sub-resource (Easy)
 
-**Studi Kasus:**  
-Backend **LoanApp**, sebuah aplikasi fintech sederhana, menerima banyak request tidak valid dari klien mobile yang masih dalam pengembangan. Anda diminta mengamankan endpoint pendaftaran pengguna dengan validasi ketat.
+**Studi kasus:** Setiap contact dapat memiliki beberapa address.
 
-**Requirement Teknis:**
-- Buat endpoint `POST /api/users/register`.
-- Definisikan Zod schema `RegisterUserSchema` untuk mem-validasi request body:
-  - `username`: string, minimal 3 karakter, maksimal 20 karakter, hanya boleh alphanumeric dan underscore.
-  - `email`: string, format email valid.
-  - `password`: string, minimal 8 karakter, harus mengandung minimal 1 huruf besar, 1 huruf kecil, dan 1 angka.
-  - `fullName`: string, minimal 2 karakter, tidak boleh berisi angka.
-  - `age`: number, integer, minimal 18, maksimal 65.
+**Requirement teknis:**
 
-**Constraint:**
-- Validasi harus dilakukan **sebelum** logika bisnis apapun dijalankan.
-- Jika validasi gagal, kembalikan HTTP `422` (Unprocessable Entity) dengan detail error per field.
-- Gunakan `.safeParse()` bukan `.parse()` untuk menghindari exception yang tidak tertangani.
+* Endpoints: `POST /api/v1/contacts/:contactId/addresses`, `GET /.../addresses`, `PUT`, `DELETE`.
+* Data address: `street, city, province, country, postalCode`. Postal code harus numerik 5 digit.
 
-**Output yang Diharapkan:**
-```json
-POST /api/users/register (dengan password lemah) → HTTP 422
-{
-  "success": false,
-  "errors": [
-    { "field": "password", "message": "Password must contain at least 1 uppercase letter" }
-  ]
-}
-```
+**Constraint:** Validasi postal code dan ownership checks.
+
+**Expected output:** tests yang menambah, membaca, mengubah, menghapus address.
 
 ---
 
-### Soal A-5: Middleware Logging
+### A5 — Input validation & error standardization (Easy)
 
-**Studi Kasus:**  
-Tim DevOps di **ShipNow** (platform logistik) membutuhkan visibility terhadap semua HTTP request yang masuk ke API untuk keperluan debugging dan monitoring.
+**Studi kasus:** Konsistenkan error response di seluruh API.
 
-**Requirement Teknis:**
-- Buat custom Express middleware `requestLogger` yang mencatat setiap request.
-- Informasi yang harus di-log: `method`, `url`, `status code` (setelah response dikirim), `response time` (dalam ms), `IP address`, `User-Agent`.
-- Setup Winston logger dengan dua transport: `Console` (untuk development) dan `File` (menulis ke `logs/app.log`).
-- Log harus menggunakan format JSON.
-- Middleware harus di-apply secara global di semua route.
+**Requirement teknis:**
 
-**Constraint:**
-- Response time harus diukur dari awal request masuk hingga response selesai dikirim (gunakan `res.on('finish', ...)` pattern).
-- Logger dikonfigurasi dari environment: jika `NODE_ENV=production`, Console transport tidak aktif.
-- Tidak boleh menggunakan `console.log` di manapun dalam kode.
+* Error body format wajib: `{ status: 'error'|'fail', code: string, message: string, details?: any }`.
+* Semua validasi input harus menghasilkan `400` dengan `code: 'VALIDATION_ERROR'`.
 
-**Output Log yang Diharapkan (JSON):**
-```json
-{
-  "level": "info",
-  "method": "GET",
-  "url": "/api/health",
-  "statusCode": 200,
-  "responseTime": "5ms",
-  "ip": "127.0.0.1",
-  "userAgent": "PostmanRuntime/7.32.0",
-  "timestamp": "2024-01-15T10:00:00.000Z"
-}
-```
+**Constraint:** Implementasi harus memakai middleware/pattern terpusat; tests memeriksa bentuk error.
+
+**Expected output:** integration tests memicu validasi dan memeriksa struktur error.
 
 ---
 
-### Soal A-6: Basic Authentication Middleware
+### A6 — Simple file upload for contact avatar (Medium)
 
-**Studi Kasus:**  
-**NoteKeeper API** (aplikasi catatan) menggunakan token statis berbasis API Key untuk autentikasi sederhana antar service internal.
+**Studi kasus:** Upload avatar image untuk contact.
 
-**Requirement Teknis:**
-- Buat middleware `apiKeyAuth` yang membaca API key dari header `X-API-Key`.
-- Daftar valid API key disimpan di environment variable `VALID_API_KEYS` (comma-separated string).
-- Middleware harus melindungi semua route di bawah `/api/v1/*`.
-- Route `GET /api/health` **tidak** perlu autentikasi.
+**Requirement teknis:**
 
-**Constraint:**
-- Jika header `X-API-Key` tidak ada, kembalikan HTTP `401`.
-- Jika API key tidak valid, kembalikan HTTP `403`.
-- Lakukan string comparison yang aman (constant-time comparison untuk mencegah timing attack) — Anda boleh menggunakan `crypto.timingSafeEqual`.
-- Middleware harus bertipe `RequestHandler` dari Express.
+* Endpoint `POST /api/v1/contacts/:id/avatar` menerima multipart/form-data.
+* Validasi tipe file (`image/jpeg`, `image/png`) dan ukuran max 2 MB.
+* File harus disimpan ke disk lokal pada direktori `uploads/` dengan nama aman (UUID). Simulasikan S3 optional.
 
-**Output yang Diharapkan:**
-```json
-GET /api/v1/notes (tanpa X-API-Key) → HTTP 401
-{ "success": false, "message": "API key is required" }
+**Constraint:** implementasi harus stream-safe (tanpa menyimpan file penuh di memori).
 
-GET /api/v1/notes (X-API-Key salah) → HTTP 403
-{ "success": false, "message": "Invalid API key" }
-```
+**Expected output:** sample curl request + test yang mengunggah file valid & menolak file besar/tipe lain.
 
 ---
 
-### Soal A-7: Prisma Schema & Basic Query
+### A7 — Request logging & structured logs (Medium)
 
-**Studi Kasus:**  
-**LibraryMS** (sistem manajemen perpustakaan) membutuhkan lapisan data menggunakan Prisma ORM dengan MySQL.
+**Studi kasus:** Layanan harus punya logging terstruktur.
 
-**Requirement Teknis:**
-- Definisikan Prisma schema untuk model `Book` dengan field: `id` (Int, autoincrement, primary key), `title` (String), `author` (String), `isbn` (String, unique), `publishedYear` (Int), `createdAt` (DateTime, default now), `updatedAt` (DateTime, updatedAt).
-- Implementasikan `BookRepository` class dengan method:
-  - `findAll(): Promise<Book[]>`
-  - `findById(id: number): Promise<Book | null>`
-  - `create(data: Prisma.BookCreateInput): Promise<Book>`
-  - `update(id: number, data: Prisma.BookUpdateInput): Promise<Book>`
-  - `delete(id: number): Promise<void>`
+**Requirement teknis:**
 
-**Constraint:**
-- Repository harus menerima `PrismaClient` melalui constructor injection (bukan import langsung).
-- Semua method bersifat `async`.
-- `findById` mengembalikan `null` jika tidak ditemukan, bukan melempar exception.
-- Gunakan Prisma generated types, bukan definisikan tipe sendiri.
+* Implementasikan middleware logging (winston/pino) yang mencatat `requestId`, method, url, status, duration ms. `requestId` harus di-propagate via header `X-Request-ID`.
 
-**Output yang Diharapkan:**
-- Prisma schema yang valid dan dapat di-migrate.
-- `BookRepository` class yang dapat diinstansiasi dan semua method-nya berfungsi.
+**Constraint:** Log harus berformat JSON (structured). Sertakan tests/unit yang memverifikasi middleware menambahkan `X-Request-ID` bila tidak ada.
+
+**Expected output:** contoh log entry JSON di stdout ketika endpoint dipanggil.
 
 ---
 
-### Soal A-8: Environment Variable & Configuration
+### A8 — Rate limiting (per-user) (Medium)
 
-**Studi Kasus:**  
-Sebelum deploy ke production, **PayrollAPI** (sistem penggajian) memerlukan sistem konfigurasi yang aman dan terpusat agar tidak ada konfigurasi yang hardcoded.
+**Studi kasus:** Lindungi API dari abuse sederhana.
 
-**Requirement Teknis:**
-- Buat modul `config/index.ts` yang membaca dan memvalidasi semua environment variable.
-- Variable yang harus ada: `PORT` (number, default 3000), `NODE_ENV` (enum: 'development' | 'production' | 'test', default 'development'), `DATABASE_URL` (string, wajib ada), `JWT_SECRET` (string, wajib ada, minimal 32 karakter), `JWT_EXPIRES_IN` (string, default '7d').
-- Jika variable wajib tidak ada, aplikasi **harus gagal start** dengan pesan error yang jelas (tidak silent fail).
+**Requirement teknis:**
 
-**Constraint:**
-- Gunakan Zod untuk memvalidasi environment variable.
-- Hasil parsing harus bertipe kuat (tidak `string` untuk `PORT`, harus `number`).
-- Export sebuah objek `config` yang immutable (`Object.freeze`).
-- Sertakan contoh file `.env.example`.
+* Implementasikan rate limit middleware: default 100 req per 10 menit per user (identified by JWT `sub`) dan per-IP fallback jika tidak ada JWT.
+* Response `429` dengan header `Retry-After`.
 
-**Output yang Diharapkan:**
-- Aplikasi crash dengan pesan yang jelas saat `DATABASE_URL` tidak diset.
-- `config.port` bertipe `number`, bukan `string`.
+**Constraint:** Redis dapat dipakai; jika tidak tersedia untuk penilaian, boleh gunakan in-memory store namun jelaskan limitasinya di README.
+
+**Expected output:** tests yang memicu limit dan memverifikasi `Retry-After`.
 
 ---
 
-### Soal A-9: Error Handler Middleware
+### A9 — Soft delete & restore (Medium)
 
-**Studi Kasus:**  
-**SchedulerAPI** (sistem penjadwalan) sering mengembalikan error response yang tidak konsisten — kadang HTML, kadang JSON tanpa struktur yang jelas. Anda diminta menyeragamkan semua error response.
+**Studi kasus:** Data contact harus dapat di-restore setelah soft delete.
 
-**Requirement Teknis:**
-- Buat custom error class `AppError extends Error` dengan field tambahan: `statusCode` (number) dan `isOperational` (boolean).
-- Buat subclass: `NotFoundError` (404), `ValidationError` (422), `UnauthorizedError` (401), `ForbiddenError` (403).
-- Implementasikan global error handler middleware Express (4 parameter: `err, req, res, next`).
-- Error handler harus menangani: `AppError` (operational), error Zod (`ZodError`), Prisma error (`PrismaClientKnownRequestError` — khususnya kode `P2025` untuk not found dan `P2002` untuk unique constraint), dan error tak terduga lainnya.
+**Requirement teknis:**
 
-**Constraint:**
-- Error operasional menampilkan pesan asli ke klien.
-- Error non-operasional (programming error) hanya menampilkan `"Internal Server Error"` ke klien, detail di-log ke server.
-- Di environment `test`, stack trace disertakan dalam response.
+* `DELETE /contacts/:id` melakukan soft delete (set `deletedAt`). `GET /contacts` default menampilkan hanya non-deleted; support `?withDeleted=true`.
+* `POST /contacts/:id/restore` mengembalikan record.
 
-**Output yang Diharapkan:**
-```json
-// Prisma P2002 (unique constraint)
-HTTP 409
-{ "success": false, "message": "Resource already exists", "code": "CONFLICT" }
+**Constraint:** Soft-deleted contacts tidak boleh dianggap untuk uniqueness constraints (mis. same email boleh diregister ulang jika deleted). Implementasikan constraints pada DB level atau logic.
 
-// AppError tidak terduga
-HTTP 500
-{ "success": false, "message": "Internal Server Error" }
-```
+**Expected output:** tests untuk delete → cannot access → restore → access.
 
 ---
 
-### Soal A-10: Route Grouping & Versioning
+### A10 — Unit tests coverage requirement (Easy → Medium)
 
-**Studi Kasus:**  
-**CatalogAPI** (katalog produk) akan segera merilis versi kedua API (`v2`) dengan perubahan breaking, sementara `v1` harus tetap berjalan untuk klien lama.
+**Studi kasus:** Pastikan kualitas code dengan test.
 
-**Requirement Teknis:**
-- Strukturkan routing dengan versioning: semua endpoint ada di prefix `/api/v1/` dan `/api/v2/`.
-- `v1` memiliki endpoint: `GET /api/v1/products` (mengembalikan array of products).
-- `v2` memiliki endpoint yang sama tetapi dengan response shape berbeda (menambahkan field `metadata` yang berisi `{ total, page, limit }`).
-- Gunakan Express `Router` dan organisasikan file routing ke dalam folder `routes/v1/` dan `routes/v2/`.
-- Buat sebuah `index.ts` di folder `routes/` yang me-register semua versioned router ke Express app.
+**Requirement teknis:**
 
-**Constraint:**
-- `app.ts` tidak boleh berisi definisi route secara langsung, semua route di-import.
-- Setiap router file hanya boleh handle satu resource.
-- Dokumentasikan perbedaan v1 dan v2 dalam komentar kode.
+* Setiap service/handler harus memiliki unit tests yang menutupi edge cases. Coverage minimal 80% untuk business logic.
 
-**Output yang Diharapkan:**
-```json
-GET /api/v1/products → Array biasa
-[{ "id": "1", "name": "Laptop" }]
+**Constraint:** Sertakan badge coverage di README menggunakan tool coverage.
 
-GET /api/v2/products → Dengan metadata
-{
-  "data": [{ "id": "1", "name": "Laptop" }],
-  "metadata": { "total": 1, "page": 1, "limit": 10 }
-}
-```
+**Expected output:** perintah `npm test` menghasilkan coverage report, sertakan screenshot/log di repo.
 
 ---
 
----
+# Bagian B — Medium → Hard (10 soal)
 
-# 📗 BAGIAN B — MEDIUM TO HARD
-### Arsitektur, Validation, Error Handling, Middleware & Best Practices
-**( 10 Soal × 3 Poin = 30 Poin )**
+> Fokus: autentikasi lanjutan, token management, concurrency, transaksi, search indexing, background jobs, versioning.
 
----
+### B1 — JWT Refresh Token Rotation & Revocation (Medium→Hard)
 
-### Soal B-1: Layered Architecture — User Registration Flow
+**Studi kasus:** Implementasikan refresh token yang aman untuk sesi panjang.
 
-**Studi Kasus:**  
-**TalentHub** (platform rekrutmen) membutuhkan sistem registrasi user yang terstruktur dengan pemisahan concern yang jelas antara layer Controller, Service, dan Repository.
+**Requirement teknis:**
 
-**Requirement Teknis:**
-Implementasikan full registration flow dengan arsitektur berlapis:
-- **Controller** (`UserController`): Handle HTTP request/response, tidak ada logika bisnis.
-- **Service** (`UserService`): Logika bisnis (validasi duplikasi email, hash password, dll).
-- **Repository** (`UserRepository`): Akses database via Prisma, tidak ada logika bisnis.
+* Endpoints: `POST /auth/refresh`, `POST /auth/logout`.
+* Implementasi refresh token rotation (single-use refresh tokens). Saat `refresh` dipakai, issue refresh baru dan revoke refresh lama. Jika refresh reuse detected → revoke all refresh tokens for user (detect replay).
+* Persist refresh tokens securely (DB table hashed token or store token identifiers).
 
-Endpoint: `POST /api/v1/auth/register`
+**Constraint:** Tests must simulate reuse/replay and expected revocation behavior.
 
-Request body yang harus divalidasi (Zod):
-- `email` (valid email, unique)
-- `password` (min 8 char, kompleksitas)
-- `fullName` (string)
-- `role` (enum: `'candidate'` | `'recruiter'`)
-
-**Constraint:**
-- Password harus di-hash dengan `bcrypt` (salt rounds: 12) **di Service layer**, bukan Controller.
-- Controller tidak boleh mengimport Prisma secara langsung.
-- Service tidak boleh mengimport Express `Request`/`Response`.
-- Setiap layer berkomunikasi menggunakan DTO (Data Transfer Object) yang terdefinisi dengan baik.
-- Response tidak boleh menyertakan field `password` (hash maupun plain).
-
-**Output yang Diharapkan:**
-```json
-POST /api/v1/auth/register → HTTP 201
-{
-  "success": true,
-  "data": {
-    "id": "uuid",
-    "email": "user@example.com",
-    "fullName": "John Doe",
-    "role": "candidate",
-    "createdAt": "2024-01-15T10:00:00.000Z"
-  }
-}
-```
+**Expected output:** tests for rotation, revocation, and replay detection.
 
 ---
 
-### Soal B-2: JWT Authentication & Protected Routes
+### B2 — Role-Based Access Control (RBAC) (Medium)
 
-**Studi Kasus:**  
-Lanjutan dari **TalentHub**. Setelah registrasi, user perlu dapat login dan mengakses resource yang dilindungi.
+**Studi kasus:** Multi-role: `user`, `admin`. Admin dapat manage all contacts.
 
-**Requirement Teknis:**
-1. `POST /api/v1/auth/login` — Terima `email` & `password`, validasi, kembalikan access token dan refresh token.
-2. `GET /api/v1/auth/me` — Endpoint protected, kembalikan data user yang sedang login.
-3. `POST /api/v1/auth/refresh` — Terima refresh token, kembalikan access token baru.
-4. `POST /api/v1/auth/logout` — Invalidasi refresh token.
+**Requirement teknis:**
 
-**Constraint:**
-- **Access token**: JWT, expires 15 menit, payload berisi `{ sub: userId, email, role }`.
-- **Refresh token**: UUID v4 yang disimpan di database (model `RefreshToken`), expires 7 hari.
-- Buat middleware `authenticate` yang mem-verify JWT dan attach `req.user` dengan tipe yang benar (extend Express `Request` interface via Declaration Merging).
-- Middleware harus menangani token expired (`TokenExpiredError`) dan token invalid (`JsonWebTokenError`) dengan HTTP response yang berbeda.
-- Refresh token harus di-rotate setiap kali digunakan (single-use refresh token).
+* Implement middleware for role checks; `DELETE /contacts/:id` only admin or owner.
+* Provide seed data with one admin and one user.
 
-**Output yang Diharapkan:**
-```json
-POST /api/v1/auth/login → HTTP 200
-{
-  "accessToken": "eyJ...",
-  "refreshToken": "uuid-v4",
-  "expiresIn": 900
-}
+**Constraint:** RBAC decisions must be testable (unit tests for policy).
 
-GET /api/v1/auth/me (token expired) → HTTP 401
-{ "success": false, "message": "Token has expired", "code": "TOKEN_EXPIRED" }
-```
+**Expected output:** tests verifying permissions.
 
 ---
 
-### Soal B-3: Pagination, Filtering & Sorting
+### B3 — Optimistic concurrency control (Medium→Hard)
 
-**Studi Kasus:**  
-**MarketplaceAPI** memiliki lebih dari 1 juta record produk. Endpoint `GET /api/v1/products` mulai sangat lambat karena mengembalikan semua data sekaligus.
+**Studi kasus:** Prevent lost-update on `PUT /contacts/:id`.
 
-**Requirement Teknis:**
-- Implementasikan endpoint `GET /api/v1/products` dengan dukungan:
-  - **Pagination**: query param `page` (default 1) dan `limit` (default 10, max 100).
-  - **Filtering**: `category` (string, optional), `minPrice` (number, optional), `maxPrice` (number, optional), `inStock` (boolean, optional).
-  - **Sorting**: `sortBy` (field name: `name` | `price` | `createdAt`, default `createdAt`) dan `sortOrder` (`asc` | `desc`, default `desc`).
-  - **Search**: `search` (string, optional — full-text search di field `name` dan `description`).
+**Requirement teknis:**
 
-**Constraint:**
-- Semua query parameter harus divalidasi dengan Zod. Parameter yang tidak valid kembalikan HTTP 400.
-- Query ke database harus dibangun secara dinamis berdasarkan filter yang diberikan (jangan buat kondisi untuk setiap kombinasi filter secara manual).
-- Response harus menyertakan metadata paginasi: `total`, `page`, `limit`, `totalPages`, `hasNextPage`, `hasPrevPage`.
-- Implementasikan di Prisma dengan menggunakan `where`, `orderBy`, `skip`, `take`.
+* Implement optimistic locking via version column (`version` integer) or `updatedAt` ETag. If client sends stale version, return `409 Conflict` with current resource snapshot.
 
-**Output yang Diharapkan:**
-```json
-GET /api/v1/products?page=2&limit=5&category=electronics&minPrice=100&sortBy=price&sortOrder=asc
+**Constraint:** DB-level enforcement preferred (e.g. conditional update). Provide test demonstrating concurrent update conflict.
 
-HTTP 200
-{
-  "success": true,
-  "data": [...],
-  "metadata": {
-    "total": 47,
-    "page": 2,
-    "limit": 5,
-    "totalPages": 10,
-    "hasNextPage": true,
-    "hasPrevPage": true
-  }
-}
-```
+**Expected output:** test that simulates two concurrent updates; one should fail with `409`.
 
 ---
 
-### Soal B-4: File Upload & Validation
+### B4 — Transactional multi-entity operation (Medium→Hard)
 
-**Studi Kasus:**  
-**ProfileService** (bagian dari platform HR) memungkinkan user mengupload foto profil dan dokumen CV.
+**Studi kasus:** Create contact with multiple addresses in one atomic operation.
 
-**Requirement Teknis:**
-- `POST /api/v1/users/:userId/avatar` — Upload foto profil (single file).
-- `POST /api/v1/users/:userId/documents` — Upload dokumen (multiple files, max 5).
-- Gunakan `multer` untuk handling multipart/form-data.
+**Requirement teknis:**
 
-**Constraint:**
-- **Foto profil**: hanya menerima `image/jpeg` dan `image/png`, ukuran maksimal **2MB**.
-- **Dokumen**: hanya menerima `application/pdf`, ukuran per file maksimal **5MB**, total tidak boleh melebihi **20MB**.
-- File harus disimpan dengan nama yang di-sanitize (replace nama asli dengan `{userId}-{timestamp}-{random}.{ext}`).
-- Buat custom multer `fileFilter` dan `storage` yang bertipe kuat (tidak `any`).
-- Jika user tidak ditemukan (validasi via middleware sebelum multer), kembalikan `404` sebelum proses upload.
-- Sertakan field `url` pada response yang merupakan URL publik file yang dapat diakses.
+* Implement `POST /contacts/batch` that creates a contact and N addresses in one DB transaction; on any failure rollback.
+* Support input validation for addresses array size max 10.
 
-**Output yang Diharapkan:**
-```json
-POST /api/v1/users/123/avatar (file > 2MB) → HTTP 413
-{ "success": false, "message": "File size exceeds the 2MB limit" }
+**Constraint:** Use DB transaction primitives. Include integration test verifying rollback (e.g., invalid address triggers rollback — no partial creates).
 
-POST /api/v1/users/123/avatar (sukses) → HTTP 200
-{
-  "success": true,
-  "data": {
-    "url": "/uploads/avatars/123-1705312800000-abc123.jpg",
-    "size": 245678,
-    "mimetype": "image/jpeg"
-  }
-}
-```
+**Expected output:** test asserting atomicity.
 
 ---
 
-### Soal B-5: Transaction & Data Integrity
+### B5 — Full-text search with relevance & indexing (Hard)
 
-**Studi Kasus:**  
-**OrderService** di **QuickMart** memproses pembuatan order. Saat order dibuat, sistem harus mengurangi stok produk secara atomik — jika satu langkah gagal, semua perubahan harus di-rollback.
+**Studi kasus:** Implement performant full-text search across `contacts` (name, email, phone) for large data (100k+).
 
-**Requirement Teknis:**
-Implementasikan `POST /api/v1/orders` yang:
-1. Validasi semua item order (produk ada, stok cukup).
-2. Buat record `Order` dengan status `PENDING`.
-3. Buat multiple `OrderItem` terkait.
-4. Kurangi `stock` setiap produk yang dipesan.
-5. Semua langkah 2-4 harus dalam **satu database transaction**.
+**Requirement teknis:**
 
-Model yang dibutuhkan: `Order` (`id`, `userId`, `totalAmount`, `status`), `OrderItem` (`id`, `orderId`, `productId`, `quantity`, `price`), `Product` (`id`, `name`, `price`, `stock`).
+* Use DB-native full-text (Postgres `tsvector`) or external search (Elasticsearch/Meilisearch). If external used, provide docker-compose for test.
+* Endpoint: `GET /search?query=&page=` returns ranked results with highlights.
 
-**Constraint:**
-- Gunakan `prisma.$transaction()`.
-- Jika stok tidak cukup untuk salah satu item, **seluruh order harus gagal** (rollback) dengan pesan yang menyebutkan produk mana yang kehabisan stok.
-- Gunakan **optimistic locking** atau **select for update** untuk mencegah race condition pada pengurangan stok.
-- Total amount di-kalkulasi di server, bukan dari client.
+**Constraint:** Must demonstrate index creation and search latency measurement (report sample).
 
-**Output yang Diharapkan:**
-```json
-POST /api/v1/orders (stok tidak cukup) → HTTP 409
-{
-  "success": false,
-  "message": "Insufficient stock for product 'Wireless Headphones' (requested: 3, available: 1)"
-}
-```
+**Expected output:** scripts to build index + integration test querying multiple documents with expected ranking.
 
 ---
 
-### Soal B-6: Role-Based Access Control (RBAC)
+### B6 — Batch import CSV (Medium→Hard)
 
-**Studi Kasus:**  
-**AdminPanel** di **TalentHub** membutuhkan sistem kontrol akses berbasis role, di mana berbagai endpoint hanya bisa diakses oleh role tertentu.
+**Studi kasus:** Import contacts from CSV asynchronously.
 
-**Requirement Teknis:**
-- Definisikan enum `Role`: `SUPER_ADMIN`, `ADMIN`, `RECRUITER`, `CANDIDATE`.
-- Buat middleware `authorize(...roles: Role[])` yang digunakan setelah middleware `authenticate`.
-- Implementasikan permission matrix berikut:
-  - `DELETE /api/v1/users/:id` — Hanya `SUPER_ADMIN`.
-  - `GET /api/v1/users` (list all) — `SUPER_ADMIN` dan `ADMIN`.
-  - `PUT /api/v1/users/:id` — User itu sendiri (`req.user.id === req.params.id`) ATAU `SUPER_ADMIN`.
-  - `GET /api/v1/jobs` — Semua role yang terautentikasi.
+**Requirement teknis:**
 
-**Constraint:**
-- Middleware `authorize` harus bersifat reusable dan terpisah dari logika bisnis.
-- "User bisa edit dirinya sendiri" adalah kasus khusus — implementasikan sebagai middleware terpisah `authorizeOwnerOrAdmin`.
-- Hindari pengecekan role secara hardcoded di dalam Controller atau Service.
-- Gunakan TypeScript function overloading atau generics bila perlu untuk type safety middleware.
+* Endpoint `POST /contacts/import` accepts CSV upload; returns job id. Processing occurs in background worker; implement job queue (BullMQ/bee-queue) or in-process worker if queue unavailability explained.
+* Endpoint `GET /imports/:jobId/status` returns progress, errors per-row.
 
-**Output yang Diharapkan:**
-```json
-DELETE /api/v1/users/123 (role: RECRUITER) → HTTP 403
-{ "success": false, "message": "You do not have permission to perform this action" }
-```
+**Constraint:** Must handle atomic row-level errors (skip bad rows, report). Include idempotency (re-upload same file → detect duplicates via checksum).
+
+**Expected output:** sample CSV + tests that upload and poll job status until complete.
 
 ---
 
-### Soal B-7: Request Rate Limiting
+### B7 — API versioning & backward compatibility (Medium)
 
-**Studi Kasus:**  
-Endpoint login di **BankingAPI** sedang diserang dengan brute-force attack. Tim security meminta rate limiting yang berbeda untuk endpoint sensitif vs endpoint umum.
+**Studi kasus:** Introduce v2 for contacts adding `customFields`. Keep v1 stable.
 
-**Requirement Teknis:**
-- Gunakan package `express-rate-limit`.
-- Konfigurasi tiga level rate limiter:
-  - **Global**: 100 request per 15 menit per IP, berlaku untuk semua route.
-  - **Auth Sensitive** (login, forgot password): 5 request per 15 menit per IP.
-  - **API** (endpoint terautentikasi): 1000 request per 1 jam per user ID (bukan IP).
+**Requirement teknis:**
 
-**Constraint:**
-- Rate limiter berbasis user ID harus membaca dari `req.user.id` yang di-attach oleh middleware `authenticate`.
-- Saat limit terlampaui, kembalikan HTTP `429` dengan header `Retry-After`.
-- Response body harus konsisten dengan format error standar API.
-- Konfigurasikan `skip` function agar route `GET /api/health` tidak terkena rate limiting.
+* Support `Accept` header versioning or path versioning; document migration impact.
+* Implement v2 endpoint `GET /api/v2/contacts` with `customFields` field; ensure v1 clients unaffected.
 
-**Output yang Diharapkan:**
-```json
-POST /api/v1/auth/login (melebihi 5x per 15 menit) → HTTP 429
-{
-  "success": false,
-  "message": "Too many login attempts. Please try again after 14 minutes."
-}
-// Header: Retry-After: 840
-```
+**Constraint:** Provide migration strategy notes and tests verifying both versions.
+
+**Expected output:** Postman collection showing v1 and v2 calls.
 
 ---
 
-### Soal B-8: Data Serialization & Response Transformer
+### B8 — Caching & ETag (Hard)
 
-**Studi Kasus:**  
-**HealthRecordAPI** memiliki model database dengan nama field menggunakan `snake_case` (sesuai konvensi database), namun klien API mengharapkan `camelCase`. Selain itu, beberapa field sensitif harus disembunyikan.
+**Studi kasus:** Cache contact `GET /contacts/:id` with ETag support.
 
-**Requirement Teknis:**
-- Model Prisma `patient_record` memiliki field: `patient_id`, `full_name`, `date_of_birth`, `blood_type`, `internal_notes` (sensitif), `created_at`, `updated_at`.
-- Buat sebuah `Transformer` class atau utility function yang:
-  - Mengkonversi semua key dari `snake_case` ke `camelCase` secara rekursif (termasuk nested object dan array).
-  - Menghapus field `internalNotes` dari response.
-  - Memformat `dateOfBirth` menjadi `YYYY-MM-DD` (hanya tanggal, tanpa waktu).
+**Requirement teknis:**
 
-**Constraint:**
-- Transformasi harus **generic** — dapat digunakan untuk model apapun, bukan hanya `patient_record`.
-- Field yang disembunyikan harus dikonfigurasi per resource, bukan hardcoded dalam transformer generic.
-- Buat TypeScript utility type `Transformed<T, Omitted extends keyof T>` untuk merepresentasikan hasil transformasi pada type level.
-- Tidak boleh menggunakan `any`.
+* Implement `ETag` header generation (strong ETag) and `If-None-Match` handling returning `304`.
+* Integrate cache layer (in-memory or Redis) for frequently accessed resources. Invalidate cache on update/delete.
 
-**Output yang Diharapkan:**
-```json
-// Input dari Prisma:
-{ "patient_id": "1", "full_name": "John", "internal_notes": "...", "created_at": "..." }
+**Constraint:** Tests must cover cache hit/miss and correct `304` responses.
 
-// Output Response:
-{ "patientId": "1", "fullName": "John", "createdAt": "..." }
-```
+**Expected output:** test demonstrating reduced DB calls on repeated GET.
 
 ---
 
-### Soal B-9: Async Error Propagation & Custom Wrapper
+### B9 — Idempotent write endpoints (Hard)
 
-**Studi Kasus:**  
-Developer junior di **LogisticsAPI** sering lupa menambahkan `try-catch` pada async route handler, menyebabkan unhandled promise rejection yang meng-crash server.
+**Studi kasus:** Ensure `POST /contacts` is idempotent for client retries.
 
-**Requirement Teknis:**
-- Buat higher-order function `asyncHandler` yang membungkus async route handler dan otomatis menangkap error, lalu meneruskannya ke `next(error)`.
-- Implementasikan versi yang menggunakan tipe generik agar tidak kehilangan type safety pada `req.params`, `req.query`, dan `req.body`.
-- Demonstrasikan penggunaannya pada minimal 3 endpoint yang berbeda, termasuk satu endpoint yang sengaja melempar error.
+**Requirement teknis:**
 
-**Constraint:**
-- `asyncHandler` harus dapat digunakan dengan Express middleware signature yang lengkap.
-- Tipe return `asyncHandler` harus tetap berupa `RequestHandler` yang kompatibel dengan Express.
-- Buat juga `asyncMiddleware` untuk wrapping middleware (bukan hanya route handler).
+* Support idempotency via header `Idempotency-Key`. Server must return same resource for repeated requests with same key and identical payload; different payload with same key → `409` error. Persist idempotency records with TTL (e.g., 24h).
 
-**Output yang Diharapkan:**
-```typescript
-// Penggunaan tanpa asyncHandler (berbahaya):
-router.get('/products', async (req, res, next) => {
-  // Jika throw error, tidak tertangani
-});
+**Constraint:** Tests must simulate network retries and assert single creation.
 
-// Dengan asyncHandler (aman):
-router.get('/products', asyncHandler(async (req, res) => {
-  // Error apapun otomatis diteruskan ke global error handler
-}));
-```
+**Expected output:** test that multiple requests with same key create only one record.
 
 ---
 
-### Soal B-10: API Documentation dengan OpenAPI/Swagger
+### B10 — Soft real-time notifications (Medium→Hard)
 
-**Studi Kasus:**  
-**CRMApi** (Customer Relationship Management) akan di-integrate oleh tim frontend dan tim mobile secara bersamaan. Kedua tim membutuhkan dokumentasi API yang akurat dan selalu up-to-date.
+**Studi kasus:** Notify user via in-app events when contact updated elsewhere.
 
-**Requirement Teknis:**
-- Setup `swagger-ui-express` dan `swagger-jsdoc` untuk membuat dokumentasi interaktif.
-- Dokumentasikan minimal **3 endpoint** berikut secara lengkap:
-  - `POST /api/v1/customers` — Create customer.
-  - `GET /api/v1/customers` — List customers dengan pagination.
-  - `GET /api/v1/customers/:id` — Get customer by ID.
-- Untuk setiap endpoint, dokumentasikan: request body/params/query schema, semua possible response (200/201/400/401/404/422/500), dan security requirement (Bearer token).
+**Requirement teknis:**
 
-**Constraint:**
-- Definisikan reusable schema component untuk `Customer`, `PaginationMetadata`, `ErrorResponse`, dan `SuccessResponse<T>` (meskipun generics di OpenAPI memiliki keterbatasan, gunakan `allOf` / `oneOf` untuk mendekatinya).
-- Swagger UI harus dapat diakses di `/api/docs`.
-- Di environment `production`, endpoint `/api/docs` harus **dinonaktifkan** atau dilindungi dengan basic auth.
-- Sertakan informasi versi API, contact, dan license di header OpenAPI spec.
+* Implement server-sent events (SSE) or WebSocket endpoint `GET /events` for authenticated user. Broadcast `contact.updated` events to connected client(s).
+* Provide fallback polling endpoint `GET /events/poll?since=`.
 
-**Output yang Diharapkan:**
-- Swagger UI dapat diakses dan semua endpoint terdokumentasi lengkap.
-- Semua schema component dapat di-referensi antar endpoint.
+**Constraint:** Document scalability trade-offs. Include simple e2e test (start server, connect SSE client, perform update, assert event received).
 
 ---
 
----
+# Bagian C — Hard → Advanced (10 soal)
 
-# 📕 BAGIAN C — HARD TO ADVANCED
-### Clean Architecture, Scalability, Security, Advanced Typing & Production-Level API Engineering
-**( 10 Soal × 5 Poin = 50 Poin )**
+> Fokus: kemampuan membangun RESTful API production-ready: idempotency, distributed concerns, security, observability, CI/CD, data privacy, event-driven architecture, resilience.
 
----
+### C1 — Payment reservation & eventual consistency (Hard → Advanced)
 
-### Soal C-1: Full Clean Architecture — Payment Service
+**Studi kasus:** E-commerce microservice to reserve stock and create order + payment flow.
 
-**Studi Kasus:**  
-**PayCore** adalah payment gateway startup yang sedang membangun core payment service. Arsitektur harus sangat fleksibel karena payment provider (Stripe, Midtrans, dll) bisa berganti sewaktu-waktu.
+**Requirement teknis:**
 
-**Requirement Teknis:**
-Implementasikan `POST /api/v1/payments/charge` dengan **Clean Architecture** penuh:
+* API flow: `POST /orders` reserves stock (external inventory service), charges via payment provider (simulated), persists `order` with states (`created`, `reserved`, `charged`, `completed`, `cancelled`).
+* Implement idempotency for order creation. If charge fails after reserve, proper rollback/cancel reservation.
+* Use transactional outbox pattern for publishing `order.*` events to message broker (Kafka/RabbitMQ simulated via in-memory queue allowed but must include explanation).
 
-- **Domain Layer**: `Payment` entity dengan value objects (`Money`, `PaymentStatus`), domain event (`PaymentCharged`), dan repository interface (`IPaymentRepository`).
-- **Application Layer**: `ChargePaymentUseCase` yang mengimplementasikan use case pattern, dengan interface `IPaymentGateway`.
-- **Infrastructure Layer**: Implementasi konkret `PrismaPaymentRepository` dan `StripePaymentGateway` (mock boleh menggunakan class stub).
-- **Presentation Layer**: Express controller yang tipis, hanya memanggil use case.
+**Constraint:** Provide reconciliation script to reconcile inconsistent orders (e.g., reserved but not charged). Include integration tests that simulate payment success and failure, and verify eventual consistency and outbox flush.
 
-**Constraint:**
-- Dependency mengalir ke dalam (Presentation → Application → Domain), tidak boleh terbalik. Domain layer tidak boleh mengimport apapun dari layer luar.
-- Gunakan **Dependency Injection** — use case menerima dependency via constructor, bukan import langsung.
-- `IPaymentGateway` harus mudah di-swap (Strategy pattern). Implementasikan juga `MidtransPaymentGateway` stub.
-- Semua domain logic (validasi jumlah, cek duplikasi, dll) berada di domain layer.
-- Tulis **unit test** untuk `ChargePaymentUseCase` menggunakan mock `IPaymentGateway` (Jest).
-
-**Output yang Diharapkan:**
-- Struktur folder yang mencerminkan clean architecture.
-- Unit test yang tidak menyentuh database atau HTTP.
-- Kemampuan mengganti provider hanya dengan mengubah satu baris konfigurasi DI.
+**Expected output:** test scenarios for success/failure + outbox event list after operations.
 
 ---
 
-### Soal C-2: Generic Repository Pattern dengan Prisma
+### C2 — Distributed lock for stock decrement (Hard → Advanced)
 
-**Studi Kasus:**  
-**DataPlatform** memiliki 20+ model database. Developer terus menduplikasi kode CRUD yang sama untuk setiap model. Anda diminta membuat generic repository yang dapat digunakan kembali.
+**Studi kasus:** Prevent oversell when concurrent orders reduce same SKU stock.
 
-**Requirement Teknis:**
-Implementasikan `GenericRepository<T, CreateInput, UpdateInput>` yang:
-- `findById(id: string | number): Promise<T | null>`
-- `findAll(options?: FindAllOptions<T>): Promise<{ data: T[]; total: number }>`
-- `create(data: CreateInput): Promise<T>`
-- `update(id: string | number, data: UpdateInput): Promise<T>`
-- `delete(id: string | number): Promise<void>`
-- `findOne(where: Partial<T>): Promise<T | null>`
+**Requirement teknis:**
 
-**Constraint:**
-- `FindAllOptions<T>` harus mendukung: `where`, `orderBy`, `skip`, `take` yang type-safe sesuai field yang ada di `T`.
-- Generic harus sepenuhnya type-safe — tidak ada casting dengan `as`, tidak ada `any`.
-- Manfaatkan Prisma's delegate pattern untuk membuat generic ini bekerja dengan model apapun: repository harus menerima Prisma delegate sebagai parameter constructor (misal `prisma.user`, `prisma.product`).
-- Extend `GenericRepository` untuk membuat `UserRepository` yang menambahkan method `findByEmail(email: string): Promise<User | null>`.
-- Demonstrasikan bahwa `UserRepository` **tidak perlu** mendefinisikan ulang `findAll`, `create`, dll.
+* Implement distributed locking (Redis-based Redlock) around stock decrement. If lock acquisition fails within 200ms → return `503` with retry-after.
+* Provide fallback optimistic approach explanation and tests comparing both.
 
-**Output yang Diharapkan:**
-```typescript
-// Penggunaan:
-const userRepo = new UserRepository(prisma.user);
-const productRepo = new GenericRepository(prisma.product);
+**Constraint:** Implement safe lock timeout and release semantics. Include stress test script demonstrating no negative stock under concurrency (simulate 100 concurrent requests).
 
-// Type-safe, auto-complete bekerja:
-await userRepo.findByEmail("user@test.com"); // OK
-await productRepo.findByEmail("..."); // TypeScript Error
-```
+**Expected output:** stress test logs and assertion that stock >= 0.
 
 ---
 
-### Soal C-3: Event-Driven Architecture dengan Event Emitter
+### C3 — Outbox + Event-driven integration (Hard → Advanced)
 
-**Studi Kasus:**  
-**CommerceCore** memiliki masalah coupling yang tinggi: `OrderService` langsung memanggil `EmailService`, `InventoryService`, dan `AnalyticsService` setelah order dibuat, membuat kode sulit di-test dan di-maintain.
+**Studi kasus:** Ensure reliability of cross-service events when DB commit & event publish must be atomic.
 
-**Requirement Teknis:**
-Refaktor arsitektur menggunakan **Domain Events** dan **Event Bus**:
-- Buat `EventBus` class (atau interface + implementasi) yang mendukung: `publish(event: DomainEvent)`, `subscribe(eventType: string, handler: EventHandler)`, `unsubscribe(eventType: string, handler: EventHandler)`.
-- Buat domain events: `OrderCreatedEvent`, `OrderCancelledEvent`, `PaymentReceivedEvent` — setiap event membawa payload yang relevan.
-- `OrderService` hanya publish event, tidak peduli siapa yang mendengarkan.
-- Buat event handlers: `SendOrderConfirmationEmailHandler`, `DecrementInventoryHandler`, `TrackOrderAnalyticsHandler`.
+**Requirement teknis:**
 
-**Constraint:**
-- `EventBus` harus **type-safe**: `subscribe` harus tahu tipe payload dari event yang di-subscribe menggunakan generics dan conditional types.
-- Implementasikan **async event handling** — handler dijalankan secara asinkron (tidak blocking request/response cycle).
-- Event handler yang gagal tidak boleh menyebabkan event handler lain gagal (isolated failure).
-- Tulis unit test yang memverifikasi bahwa `OrderService.createOrder()` mempublish `OrderCreatedEvent` dengan payload yang benar, tanpa mengeksekusi handler secara nyata.
+* Implement transactional outbox pattern: write event to `outbox` table within DB transaction; separate worker reads outbox and publishes to message broker, marks as delivered.
+* Guarantee at-least-once delivery; implement deduplication key in consumer.
 
-**Output yang Diharapkan:**
-```typescript
-// Type-safe subscription:
-eventBus.subscribe(OrderCreatedEvent, (event: OrderCreatedEvent) => {
-  // TypeScript tahu event.payload berisi { orderId, userId, totalAmount }
-});
-```
+**Constraint:** Provide worker idempotency and tests that simulate worker restarts & duplicate publishing.
+
+**Expected output:** unit/integration tests that show event published once to consumer side, despite worker restarts.
 
 ---
 
-### Soal C-4: Advanced TypeScript — Conditional Types & Template Literal Types
+### C4 — Secure file upload with virus scan & signed URLs (Hard → Advanced)
 
-**Studi Kasus:**  
-**APIBuilder** adalah internal framework **DataPlatform** yang membutuhkan sistem typing yang canggih untuk memastikan seluruh API memiliki kontrak yang konsisten pada compile time.
+**Studi kasus:** User uploads KYC documents; must be scanned and stored securely.
 
-**Requirement Teknis:**
-Implementasikan utilitas typing berikut:
-1. `RouteConfig<Method, Path, Params, Query, Body, Response>` — tipe yang merepresentasikan satu route secara lengkap.
-2. `ExtractParams<Path extends string>` — conditional type yang mengekstrak parameter dinamis dari path string. Contoh: `ExtractParams<'/users/:userId/posts/:postId'>` harus menghasilkan `{ userId: string; postId: string }`.
-3. `ApiContract` — sebuah object type yang memetakan `"METHOD /path"` ke definisi request/response-nya menggunakan template literal types.
-4. `TypedRequestHandler<Route extends RouteConfig>` — handler type yang secara otomatis memberikan tipe yang benar untuk `req.params`, `req.query`, `req.body`, dan return type.
+**Requirement teknis:**
 
-**Constraint:**
-- Tidak ada `any`, tidak ada type assertion (`as`), kecuali di satu titik "escape hatch" yang terdokumentasi jelas dengan komentar alasannya.
-- `ExtractParams` harus bekerja secara rekursif untuk path dengan banyak parameter.
-- Sertakan minimal 5 unit test TypeScript (menggunakan `tsd` atau `expect-type`) yang memverifikasi tipe-tipe tersebut pada compile time.
+* Implement server-side signed-upload URL generation (`POST /files/presign`) that clients use to upload directly to storage (local S3-compatible MinIO or mock).
+* After upload, process file by background worker: virus-scan simulation (must implement pluggable scanner interface). If clean → move to `private/` store and generate short-lived signed download URL; if infected → mark as rejected and delete.
 
-**Output yang Diharapkan:**
-```typescript
-type Params = ExtractParams<'/users/:userId/orders/:orderId'>;
-// Result: { userId: string; orderId: string }
+**Constraint:** Signed URLs must expire (e.g., 5 minutes); download links expire (e.g., 30 minutes). Tests must simulate upload + worker scanning + access via signed URL.
 
-// Compile error jika handler mengakses field yang tidak ada di params:
-const handler: TypedRequestHandler<UserRoute> = async (req, res) => {
-  req.params.nonExistentField; // TypeScript Error!
-};
-```
+**Expected output:** docs & tests proving links expire and infected files rejected.
 
 ---
 
-### Soal C-5: Security Hardening — OWASP Top 10 Mitigation
+### C5 — Webhook consumer with replay protection & verification (Hard → Advanced)
 
-**Studi Kasus:**  
-**SecureBank API** akan diaudit oleh tim security sebelum go-live. Anda diminta mengimplementasikan mitigasi untuk setidaknya 5 vulnerability dari OWASP Top 10 secara langsung dalam kode.
+**Studi kasus:** Consume external payment webhooks reliably.
 
-**Requirement Teknis:**
-Implementasikan security hardening berikut dan **jelaskan dalam komentar kode** vulnerability apa yang dimitigasi:
+**Requirement teknis:**
 
-1. **SQL Injection Prevention**: Demonstrasikan perbedaan antara query yang vulnerable dan yang aman menggunakan Prisma (parameterized query vs raw query yang salah).
-2. **XSS Prevention**: Implementasikan response header middleware dengan `helmet.js` dan sanitasi input string dengan `xss` atau `DOMPurify` (node version).
-3. **CSRF Protection**: Implementasikan double-submit cookie pattern atau synchronizer token pattern untuk endpoint yang mengubah state.
-4. **Sensitive Data Exposure**: Buat utility yang memastikan field sensitif (password, token, card number) tidak pernah masuk ke log atau response — gunakan TypeScript `branded types` untuk menandai data sensitif.
-5. **Broken Authentication**: Implementasikan account lockout setelah N kali login gagal (simpan attempt counter di database atau Redis mock).
-6. **Mass Assignment Protection**: Buat utility `pickAllowedFields<T, K extends keyof T>(obj: unknown, allowedKeys: K[]): Pick<T, K>` yang mencegah user mengirim field yang tidak diizinkan.
+* Implement `POST /webhooks/payment` that verifies HMAC signature header, enforces idempotency (via webhook `id`), persists events, and processes them exactly-once (or at-least-once with idempotent handlers).
+* Protect against replay using timestamp + nonce window (e.g., 5 minutes).
 
-**Constraint:**
-- Setiap mitigasi harus menyertakan komentar yang menjelaskan: apa vulnerability-nya, bagaimana eksploitasinya, dan bagaimana implementasi ini mencegahnya.
-- `BrandedType` untuk data sensitif harus membuat TypeScript error jika data sensitif di-serialize langsung ke JSON response.
+**Constraint:** Provide failure retry strategy for transient verification failures; tests must simulate replay, bad signature, and successful processing.
 
-**Output yang Diharapkan:**
-- Kode yang terstruktur dengan test untuk setiap mitigasi.
-- TypeScript error yang informatif ketika aturan dilanggar.
+**Expected output:** tests showing replay blocked and valid event processed once.
 
 ---
 
-### Soal C-6: Caching Layer dengan Strategy Pattern
+### C6 — Data privacy & right-to-be-forgotten (GDPR-like) (Hard → Advanced)
 
-**Studi Kasus:**  
-**ProductCatalogAPI** mengalami bottleneck database karena `GET /api/v1/products/:id` dipanggil jutaan kali per hari, padahal data produk jarang berubah.
+**Studi kasus:** Implement user data deletion that preserves integrity for accounting/audit but removes PII.
 
-**Requirement Teknis:**
-Implementasikan caching layer yang transparan menggunakan **Strategy Pattern**:
-- `ICacheStrategy` interface dengan method: `get<T>(key: string): Promise<T | null>`, `set<T>(key: string, value: T, ttl?: number): Promise<void>`, `delete(key: string): Promise<void>`, `flush(): Promise<void>`.
-- `InMemoryCacheStrategy` — implementasi menggunakan `Map` dengan TTL support.
-- `RedisCacheStrategy` — implementasi menggunakan `ioredis` (boleh stub jika Redis tidak tersedia).
-- `CacheService` yang menerima strategy via DI dan mengekspos method `getOrSet<T>(key: string, factory: () => Promise<T>, ttl?: number): Promise<T>`.
+**Requirement teknis:**
 
-**Constraint:**
-- `getOrSet` harus mengimplementasikan **Cache-Aside** pattern: cek cache → jika miss, panggil factory, simpan hasilnya.
-- Cache key harus di-generate secara konsisten — buat `CacheKeyBuilder` utility.
-- Saat produk di-update atau di-delete, cache yang relevan harus di-invalidasi (cache invalidation).
-- Implementasikan **cache stampede protection** (juga dikenal sebagai dog-piling prevention) menggunakan promise coalescing: jika banyak request datang bersamaan untuk key yang sama saat cache miss, hanya satu factory call yang dieksekusi.
-- Tulis unit test untuk cache stampede protection.
+* Endpoint `DELETE /users/:id/data` should pseudonymize personal data (replace PII with tokenized values), remove associated soft-deleteable entities when required, and append audit entry with deletion justification.
+* Implement reversible pseudonymization only via secure key stored outside repo (explain key management).
 
-**Output yang Diharapkan:**
-```typescript
-// Penggunaan:
-const product = await cacheService.getOrSet(
-  CacheKeyBuilder.product(productId),
-  () => productRepository.findById(productId),
-  3600 // TTL: 1 jam
-);
-```
+**Constraint:** Tests must verify PII removed, audit record present, and system still enforces referential integrity. Provide data retention policy doc.
+
+**Expected output:** script verifying that PII fields are no longer present and audit log exists.
 
 ---
 
-### Soal C-7: API Versioning Strategy & Backward Compatibility
+### C7 — Observability: Tracing, Metrics, Logging (Hard → Advanced)
 
-**Studi Kasus:**  
-**PublicAPI** dari **FinanceHub** sudah digunakan oleh 500+ external developer. Tim perlu merilis `v2` dengan breaking changes sambil memastikan `v1` tetap berjalan minimal 12 bulan lagi.
+**Studi kasus:** Make the service observable for production debugging.
 
-**Requirement Teknis:**
-Implementasikan strategi versioning yang komprehensif:
-1. Dukung tiga metode versioning secara bersamaan: **URL Path** (`/api/v1/`, `/api/v2/`), **Header** (`Accept-Version: 2`), dan **Query Param** (`?api-version=2`). URL path mengambil prioritas tertinggi.
-2. Buat middleware `apiVersionResolver` yang menentukan versi dari salah satu dari tiga sumber di atas.
-3. Implementasikan **response transformer** yang dapat mengkonversi response `v2` ke format `v1` untuk backward compatibility (versioned response adapter).
-4. Buat **deprecation warning system**: endpoint `v1` harus menyertakan response header `Deprecation: true` dan `Sunset: {date}`.
+**Requirement teknis:**
 
-**Constraint:**
-- Versi disimpan di `req.apiVersion` dengan tipe kuat (`1 | 2`, bukan `number` atau `string`).
-- Response adapter harus diimplementasikan sebagai middleware yang dapat dikonfigurasi per route.
-- Buat `VersionedRoute` decorator atau utility function yang memetakan route handler ke versi tertentu secara deklaratif.
-- Sertakan unit test yang memverifikasi bahwa request `v1` menerima response `v1` meskipun handler internal menggunakan `v2` format.
+* Integrate OpenTelemetry for traces across request lifecycle and background workers; include trace ids in logs.
+* Expose Prometheus metrics endpoint `/metrics` with key metrics: request count, latency histogram, error rates, job queue length.
+* Implement structured logs and include correlation id.
 
-**Output yang Diharapkan:**
-```
-GET /api/v1/accounts → Response format v1 + Header: Deprecation: true
-GET /api/v2/accounts → Response format v2
-GET /api/accounts (Header: Accept-Version: 2) → Response format v2
-```
+**Constraint:** Provide sample traces (local) and a dashboard screenshot or exported JSON demonstrating a trace that spans HTTP request → DB → worker. Tests should assert that trace header (`traceparent`) is propagated to worker.
+
+**Expected output:** sample trace + `metrics` endpoint accessible in test.
 
 ---
 
-### Soal C-8: Observability — Distributed Tracing & Metrics
+### C8 — CI/CD + zero-downtime migration strategy (Hard → Advanced)
 
-**Studi Kasus:**  
-**MicroServicesHub** menjalankan 10+ microservice. Saat terjadi latency spike, tim tidak bisa melacak request antar service karena tidak ada tracing yang konsisten.
+**Studi kasus:** Prepare service for production deployments with DB migration safety.
 
-**Requirement Teknis:**
-Implementasikan observability layer untuk satu service:
-1. **Distributed Tracing**: Buat middleware yang membuat atau meneruskan `X-Trace-ID` (UUID v4) dan `X-Span-ID` untuk setiap request. Semua log harus menyertakan `traceId` dan `spanId`.
-2. **Metrics Collection**: Implementasikan sederhana metrics collector yang mencatat: `http_requests_total` (counter, di-label oleh method, path, status), `http_request_duration_ms` (histogram dengan buckets), `active_connections` (gauge).
-3. **Health Check Endpoint** yang komprehensif: `GET /api/health/detailed` yang memeriksa dan melaporkan status: database connectivity, memory usage, uptime, versi aplikasi.
-4. **Metrics Endpoint**: `GET /api/metrics` dalam format Prometheus-compatible plain text.
+**Requirement teknis:**
 
-**Constraint:**
-- `traceId` harus dipropagasikan ke semua downstream service calls (tambahkan ke axios/fetch headers jika melakukan HTTP call ke service lain).
-- Metrics harus thread-safe (mengingat Node.js event loop, pertimbangkan atomic operations).
-- Health check harus memiliki timeout: jika database tidak merespons dalam 3 detik, status harus `DEGRADED` bukan hang.
-- Buat TypeScript type untuk format response health check (`HealthStatus`, `ComponentHealth`).
+* Provide CI pipeline config (GitHub Actions / GitLab CI) that runs tests, lint, builds Docker image, and pushes to registry (simulation ok).
+* Document and implement zero-downtime DB migration strategy for adding a new non-nullable column with default (explain steps: deploy code to handle missing column → backfill → enforce not-null via migration). Provide migration scripts and demonstrate via staging run (local dev).
 
-**Output yang Diharapkan:**
-```
-GET /api/metrics
-# TYPE http_requests_total counter
-http_requests_total{method="GET",path="/api/products",status="200"} 1523
-http_requests_total{method="POST",path="/api/orders",status="201"} 87
+**Constraint:** Include `healthcheck` endpoint and graceful shutdown handling to allow rolling updates.
 
-GET /api/health/detailed → HTTP 200 (atau 503 jika degraded)
-{
-  "status": "HEALTHY",
-  "components": {
-    "database": { "status": "UP", "responseTime": "12ms" },
-    "memory": { "status": "UP", "used": "256MB", "total": "1GB" }
-  }
-}
-```
+**Expected output:** CI config file + migration steps + demonstration logs.
 
 ---
 
-### Soal C-9: Idempotency & Exactly-Once Processing
+### C9 — Adaptive rate-limiting & abuse detection (Hard → Advanced)
 
-**Studi Kasus:**  
-**PaymentAPI** di **FinPay** sering menerima duplicate request karena network timeout di sisi klien yang otomatis melakukan retry. Ini menyebabkan user di-charge dua kali untuk satu transaksi.
+**Studi kasus:** Protect critical endpoints (auth, payments) from abusive patterns.
 
-**Requirement Teknis:**
-Implementasikan **Idempotency Key** pattern:
-1. Klien mengirim header `Idempotency-Key: <uuid>` pada setiap mutating request (`POST`, `PUT`, `PATCH`).
-2. Server menyimpan `(idempotencyKey, userId)` beserta response yang pernah dikirim.
-3. Jika request yang sama (key + user yang sama) diterima lagi, server langsung mengembalikan cached response tanpa mengeksekusi ulang logika bisnis.
-4. Idempotency record kadaluarsa setelah 24 jam.
+**Requirement teknis:**
 
-**Constraint:**
-- Simpan idempotency record di database (model `IdempotencyRecord` dengan field: `key`, `userId`, `requestPath`, `requestHash`, `response`, `statusCode`, `createdAt`).
-- `requestHash` adalah hash dari request body menggunakan SHA-256 (untuk mendeteksi jika key sama tapi body berbeda — kembalikan HTTP 422 dalam kasus ini).
-- Implementasikan sebagai middleware yang transparan terhadap route handler.
-- Handle **concurrent requests** dengan key yang sama menggunakan database locking (Prisma `upsert` dengan unique constraint atau SELECT FOR UPDATE).
-- Endpoint yang idempotent secara natural (`GET`, `DELETE`) tidak memerlukan idempotency key.
+* Implement adaptive rate limiting that lowers thresholds for clients exhibiting suspicious behavior (e.g., many 4xx/5xx errors, many unique idempotency keys).
+* Provide detection rule engine (configurable) to blacklist or throttle. Persist blacklists and expose admin endpoint to list blocked clients.
 
-**Output yang Diharapkan:**
-```json
-// Request pertama (normal execution):
-POST /api/v1/payments/charge
-Idempotency-Key: abc-123
-→ HTTP 201, body: { "paymentId": "pay_xyz", "status": "SUCCESS" }
+**Constraint:** Provide tests that simulate abusive patterns and show adaptive throttling activation.
 
-// Request duplikat (cached response):
-POST /api/v1/payments/charge
-Idempotency-Key: abc-123
-→ HTTP 201, body: { "paymentId": "pay_xyz", "status": "SUCCESS" }
-// Header: Idempotent-Replayed: true
-```
+**Expected output:** test logs demonstrating throttle increased and blocklist entry.
 
 ---
 
-### Soal C-10: Production-Ready API — End-to-End Integration
+### C10 — Multi-tenant architecture & data isolation (Hard → Advanced)
 
-**Studi Kasus:**  
-Ini adalah soal capstone. Anda diminta membangun **mini-core** dari sebuah **SaaS Multi-Tenant API** — sebuah platform yang melayani banyak "tenant" (organisasi/perusahaan), di mana setiap tenant memiliki data yang terisolasi.
+**Studi kasus:** Service must support multiple organizations (tenants) isolating data while reusing same codebase.
 
-**Requirement Teknis:**
-Bangun API minimal dengan fitur-fitur berikut yang terintegrasi:
+**Requirement teknis:**
 
-**Multi-tenancy:**
-- Setiap request harus menyertakan `X-Tenant-ID` header.
-- Middleware `tenantResolver` memvalidasi tenant ID dan mengattach informasi tenant ke `req.tenant`.
-- Semua query database harus secara otomatis di-scope ke `tenantId` aktif — implementasikan dengan Prisma middleware (`prisma.$use(...)`) untuk memastikan **tidak ada data leakage antar tenant**.
+* Design and implement multi-tenant approach: choose one of (a) separate DB per tenant, (b) shared DB with tenant id column, (c) schema-per-tenant. Implement chosen approach and justify trade-offs in README.
+* Implement middleware that determines tenant from `X-Tenant-ID` header (and via JWT claim fallback). Enforce per-tenant authorization.
+* Provide migration strategy for tenant onboarding. Include tenant-scoped caching and rate limiting.
 
-**Authentication per Tenant:**
-- JWT payload menyertakan `tenantId`. Middleware `authenticate` memverifikasi bahwa `req.tenant.id === token.tenantId`.
+**Constraint:** Provide tests that demonstrate two tenants cannot access each other's data under chosen strategy.
 
-**Feature Flag System:**
-- Model `FeatureFlag` (`tenantId`, `featureName`, `enabled`, `config`).
-- Middleware `requireFeature(featureName: string)` yang mengecek apakah tenant memiliki feature tersebut aktif. Jika tidak, kembalikan HTTP `403` dengan pesan yang informatif.
-- Feature flag di-cache per tenant (gunakan cache dari Soal C-6).
-
-**Audit Log:**
-- Setiap mutating request (`POST`, `PUT`, `PATCH`, `DELETE`) secara otomatis membuat record `AuditLog` (`tenantId`, `userId`, `action`, `resource`, `resourceId`, `oldValue`, `newValue`, `ip`, `timestamp`) tanpa developer perlu menulisnya secara manual di setiap handler.
-- Implementasikan sebagai middleware post-processing.
-
-**Constraint:**
-- Prisma middleware untuk tenant scoping harus bekerja secara **transparan** — developer tidak perlu menambahkan `where: { tenantId }` secara manual ke setiap query.
-- Kode harus mencakup type augmentation Express `Request` untuk `req.tenant` dan `req.user` dengan tipe yang kuat.
-- Sertakan **integration test** (menggunakan Supertest) yang mensimulasikan: request dari Tenant A tidak bisa melihat data Tenant B, meskipun tanpa filter eksplisit di query.
-- Dokumentasikan arsitektur dalam bentuk komentar di file `README.md` mini (sebagai bagian dari jawaban).
-
-**Output yang Diharapkan:**
-- Multi-tenant isolation yang dibuktikan dengan integration test.
-- Zero data leakage antar tenant.
-- Audit log yang terisi otomatis.
-- Feature flag yang dapat diaktifkan/nonaktifkan per tenant.
+**Expected output:** README justification + tests proving isolation.
 
 ---
 
----
+## Penutup & Checklist Pengumpulan
 
-## 📎 LAMPIRAN
+Sebelum mengumpulkan, pastikan repository Anda:
 
-### Daftar Package yang Diizinkan
-
-| Package | Versi Minimum | Kegunaan |
-|---|---|---|
-| `express` | ^4.18 | HTTP Framework |
-| `typescript` | ^5.0 | Compiler |
-| `zod` | ^3.22 | Validation |
-| `prisma` + `@prisma/client` | ^5.0 | ORM |
-| `bcrypt` | ^5.1 | Password hashing |
-| `jsonwebtoken` | ^9.0 | JWT |
-| `uuid` | ^9.0 | UUID generation |
-| `winston` | ^3.11 | Logging |
-| `multer` | ^1.4 | File upload |
-| `helmet` | ^7.0 | Security headers |
-| `express-rate-limit` | ^7.0 | Rate limiting |
-| `swagger-ui-express` + `swagger-jsdoc` | latest | API Docs |
-| `ioredis` | ^5.3 | Redis client |
-| `jest` + `supertest` | latest | Testing |
-
-### Struktur Folder yang Direkomendasikan
-
-```
-src/
-├── config/
-├── domain/
-│   ├── entities/
-│   ├── value-objects/
-│   ├── events/
-│   └── interfaces/
-├── application/
-│   ├── use-cases/
-│   └── dtos/
-├── infrastructure/
-│   ├── database/
-│   ├── cache/
-│   └── external/
-├── presentation/
-│   ├── controllers/
-│   ├── middlewares/
-│   └── routes/
-├── shared/
-│   ├── errors/
-│   ├── types/
-│   └── utils/
-└── main.ts
-```
+- [ ] Memuat `README.md` dengan langkah instalasi, env, dan cara menjalankan test.
+- [ ] Memuat `Dockerfile` atau `docker-compose.yml` untuk reproducibility.
+- [ ] Menyediakan migrasi DB dan seed data untuk run awal.
+- [ ] Memiliki test suite yang lulus (`npm test`) dan coverage >= 80% untuk logic.
+- [ ] Menyertakan koleksi Postman atau spec OpenAPI lengkap.
+- [ ] Menyertakan catatan arsitektural singkat tiap keputusan besar (token storage, lock, outbox, etc.).
+- [ ] Tag repository dengan `uas-final` pada commit akhir.
 
 ---
 
-*Selamat mengerjakan. Tunjukkan kemampuan terbaik Anda!*
+### Catatan akhir untuk peserta (dosen)
 
----
-*Dokumen ini dibuat untuk keperluan ujian akademik. Dilarang menyebarluaskan tanpa izin dosen pengampu.*
+Soal ini dirancang untuk mengevaluasi tidak hanya kemampuan menulis CRUD tetapi juga kemampuan engineering untuk membangun API production-ready: keamanan, konsistensi, observabilitas, resiliency, dan skenario distributed systems. Setiap soal C wajib menampilkan trade-offs, desain, dan bukti eksekusi (tests, scripts, atau logs). Selamat mengerjakan dan jaga integritas akademik.
